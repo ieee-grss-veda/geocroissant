@@ -11,6 +11,9 @@ from mlcroissant._src.core.context import Context
 from mlcroissant._src.core.context import CroissantVersion
 from mlcroissant._src.structure_graph.base_node import Node
 from mlcroissant._src.structure_graph.nodes.field import Field
+from mlcroissant._src.structure_graph.nodes.geo import BandConfiguration
+from mlcroissant._src.structure_graph.nodes.geo import QuantitativeValue
+from mlcroissant._src.structure_graph.nodes.geo import SpectralBand
 from mlcroissant._src.structure_graph.nodes.source import Source
 from mlcroissant._src.tests.nodes import create_test_field
 from mlcroissant._src.tests.nodes import create_test_node
@@ -153,3 +156,26 @@ def test_value_with_source_still_validates_source():
     assert len(errors) == 1
     error = next(iter(errors))
     assert "`source` and `value`" in error
+
+
+def test_geo_field_properties():
+    ctx = Context()
+    field = create_test_field(
+        ctx=ctx,
+        band_configuration=BandConfiguration(
+            ctx=ctx, total_bands=1, band_names_list=["mask"]
+        ),
+        spectral_band_metadata=[
+            SpectralBand(
+                ctx=ctx,
+                name="mask",
+                center_wavelength=QuantitativeValue(ctx=ctx, value=665, unit_text="nm"),
+            )
+        ],
+        value="mask.tif",
+    )
+    assert not ctx.issues.errors
+    out = field.to_json()
+    assert out["geocr:bandConfiguration"]["geocr:totalBands"] == 1
+    assert out["geocr:bandConfiguration"]["geocr:bandNamesList"] == "mask"
+    assert out["geocr:spectralBandMetadata"]["name"] == "mask"

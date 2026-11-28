@@ -9,6 +9,7 @@ from mlcroissant._src.core.context import Context
 from mlcroissant._src.core.context import CroissantVersion
 from mlcroissant._src.structure_graph.base_node import Node
 from mlcroissant._src.structure_graph.nodes.field import Field
+from mlcroissant._src.structure_graph.nodes.geo import QuantitativeValue
 from mlcroissant._src.structure_graph.nodes.record_set import get_parent_uuid
 from mlcroissant._src.structure_graph.nodes.record_set import RecordSet
 from mlcroissant._src.tests.nodes import create_test_field
@@ -151,3 +152,33 @@ def test_get_parent_uuid(node_type, uuid, parent_uuid, input, output):
     mocked_ctx = Context()
     mocked_ctx.graph.nodes = lambda: [mocked_node]
     assert get_parent_uuid(mocked_ctx, input) == output
+
+
+def test_geo_record_set_and_time_series_index():
+    ctx = Context()
+    ts_field = create_test_field(ctx=ctx, id="obs/ts", name="ts", value="2024-01-01")
+    rs = create_test_record_set(
+        ctx=ctx,
+        id="obs",
+        name="obs",
+        fields=[ts_field],
+        spatial_resolution=QuantitativeValue(ctx=ctx, value=10, unit_text="m"),
+        temporal_resolution="P1D",
+        spatial_index=["h3:8a2a1072b59fff"],
+        time_series_index="obs/ts",
+    )
+    assert not ctx.issues.errors
+    assert rs.to_json()["geocr:timeSeriesIndex"] == {"@id": "obs/ts"}
+
+    bad_ctx = Context()
+    bad_field = create_test_field(
+        ctx=bad_ctx, id="obs/ts", name="ts", value="2024-01-01"
+    )
+    create_test_record_set(
+        ctx=bad_ctx,
+        id="obs",
+        name="obs",
+        fields=[bad_field],
+        time_series_index="obs/missing",
+    )
+    assert any("time_series_index" in err for err in bad_ctx.issues.errors)

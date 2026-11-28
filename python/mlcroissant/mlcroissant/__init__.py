@@ -13,6 +13,7 @@ from mlcroissant._src.core.rdf import Rdf
 from mlcroissant._src.datasets import Dataset
 from mlcroissant._src.datasets import Records
 from mlcroissant._src.structure_graph.base_node import Node
+from mlcroissant._src.structure_graph.nodes import geo
 from mlcroissant._src.structure_graph.nodes.creative_work import CreativeWork
 from mlcroissant._src.structure_graph.nodes.field import Field
 from mlcroissant._src.structure_graph.nodes.file_object import FileObject
@@ -39,6 +40,7 @@ __all__ = [
     "FileProperty",
     "FileSet",
     "GenerationError",
+    "geo",
     "Issues",
     "Metadata",
     "Node",

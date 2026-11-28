@@ -173,7 +173,8 @@ Sample GeoCroissant Metadata for the HLS Burn Scars GeoAI-ready dataset (Hugging
     "containedIn": "cr:containedIn",
     "references": "cr:references",
     "key": "cr:key",
-    "arrayShape": "cr:arrayShape"
+    "arrayShape": "cr:arrayShape",
+    "isArray": "cr:isArray"
   },
   "@type": "Dataset",
   "name": "GeoCroissant Example: HLS Burn Scars",
@@ -253,7 +254,8 @@ Sample GeoCroissant Metadata for the HLS Burn Scars GeoAI-ready dataset (Hugging
             "fileSet": { "@id": "images" },
             "extract": { "fileProperty": "content" }
           },
-          "arrayShape": [512, 512, 6],
+          "isArray": true,
+          "arrayShape": "512,512,6",
 
           "geocr:bandConfiguration": {
             "@type": "geocr:BandConfiguration",
@@ -286,7 +288,8 @@ Sample GeoCroissant Metadata for the HLS Burn Scars GeoAI-ready dataset (Hugging
             "fileSet": { "@id": "masks" },
             "extract": { "fileProperty": "content" }
           },
-          "arrayShape": [512, 512, 1],
+          "isArray": true,
+          "arrayShape": "512,512,1",
 
           "geocr:bandConfiguration": {
             "@type": "geocr:BandConfiguration",
@@ -723,7 +726,8 @@ Example: Dataset-level
           "@id": "timeseries_recordset/image",
           "name": "image",
           "dataType": "sc:ImageObject",
-          "cr:arrayShape": [512, 512, 6]
+          "cr:isArray": true,
+          "cr:arrayShape": "512,512,6"
         }
       ]
     }
@@ -890,9 +894,7 @@ Below is an example JSON response from a `/records` endpoint showing how GeoCroi
   ],
   "citeAs": "https://doi.org/10.0000/example-doi",
   "license": "https://creativecommons.org/licenses/by/4.0/",
-
   "geocr:recordEndpoint": "https://example.org/api/records",
-
   "spatialCoverage": {
     "@type": "Place",
     "geo": {
@@ -903,7 +905,6 @@ Below is an example JSON response from a `/records` endpoint showing how GeoCroi
   "temporalCoverage": "2018-01-01/2021-12-31",
   "geocr:spatialResolution": { "@type": "QuantitativeValue", "value": 30, "unitText": "m" },
   "geocr:coordinateReferenceSystem": "EPSG:4326",
-
   "recordSet": [
     {
       "@type": "cr:RecordSet",
@@ -961,8 +962,7 @@ Below is an example JSON response from a `/records` endpoint showing how GeoCroi
       ]
     }
   ]
-}
-```
+}```
 
 ### **Key Properties in Use:**
 
@@ -1182,7 +1182,8 @@ RAI fields such as `rai:dataCollection`, `rai:dataCollectionType`, `rai:dataUseC
             "fileSet": { "@id": "images" },
             "extract": { "fileProperty": "content" }
           },
-          "cr:arrayShape": [512, 512, 6]
+          "cr:isArray": true,
+          "cr:arrayShape": "512,512,6"
         }
       ]
     },
@@ -1202,7 +1203,8 @@ RAI fields such as `rai:dataCollection`, `rai:dataCollectionType`, `rai:dataUseC
             "fileSet": { "@id": "masks" },
             "extract": { "fileProperty": "content" }
           },
-          "cr:arrayShape": [512, 512, 1]
+          "cr:isArray": true,
+          "cr:arrayShape": "512,512,1"
         }
       ]
     }
@@ -1300,7 +1302,8 @@ Below is an illustrative example showing how GeoCroissant can represent time-ser
             "fileSet": { "@id": "timeseries_images" },
             "extract": { "fileProperty": "content" }
           },
-          "cr:arrayShape": [3660, 3660, 13]
+          "cr:isArray": true,
+          "cr:arrayShape": "3660,3660,13"
         }
       ]
     }

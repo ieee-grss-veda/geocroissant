@@ -53,6 +53,7 @@ dev = [
   "mlcroissant[git]",
   "mlcroissant[image]",
   "mlcroissant[dicom]",
+  "mlcroissant[geo]",
   "mlcroissant[parquet]",
   "mypy",
   "pyflakes",
@@ -72,6 +73,17 @@ beam = [
 git = ["GitPython"]
 image = ["Pillow"]
 dicom = ["pydicom>=2.4.0"]
+geo = [
+  "rasterio",
+  "earthengine-api",
+  "pystac",
+  "pystac-client",
+  "stac-geoparquet",
+  "h5py",
+  "netCDF4",
+  "pytdml",
+  "earthaccess",
+]
 parquet = ["pyarrow"]
 
 [project.scripts]

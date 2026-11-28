@@ -219,3 +219,67 @@ def test_parents_are_defined():
         set([p.uuid for p in subfield.parents])
     )
     assert {record_set.uuid}.issubset(set([p.uuid for p in field.parents]))
+
+
+def test_geo_metadata_roundtrip():
+    import mlcroissant as mlc
+
+    metadata = mlc.Metadata(
+        name="geo-test",
+        description="GeoCroissant unit test.",
+        cite_as="citation",
+        date_published=datetime.datetime(2025, 1, 1),
+        license=["https://creativecommons.org/licenses/by/4.0/"],
+        version="1.0.0",
+        coordinate_reference_system="EPSG:4326",
+        spatial_resolution=mlc.geo.QuantitativeValue(value=30, unit_text="m"),
+        temporal_resolution=mlc.geo.QuantitativeValue(value=0.5, unit_text="day"),
+        spatial_index=["h3:a", "h3:b"],
+        spatial_bias="CONUS",
+        sampling_strategy="512x512",
+        record_endpoint="https://example.org/records",
+        band_configuration=mlc.geo.BandConfiguration(
+            total_bands=2, band_names_list=["Red", "NIR"]
+        ),
+        spectral_band_metadata=[
+            mlc.geo.SpectralBand(
+                name="Red",
+                center_wavelength=mlc.geo.QuantitativeValue(value=665, unit_text="nm"),
+                bandwidth=mlc.geo.QuantitativeValue(value=30, unit_text="nm"),
+            )
+        ],
+        multi_wavelength_configuration=mlc.geo.MultiWavelengthConfiguration(
+            channel_list=["171A", "193A"]
+        ),
+        solar_instrument_characteristics=mlc.geo.SolarInstrumentCharacteristics(
+            observatory="SDO", instrument="AIA"
+        ),
+        spatial_coverage={
+            "@type": "sc:Place",
+            "geo": {"@type": "sc:GeoShape", "box": "24.0 -125.0 49.0 -66.0"},
+        },
+    )
+    jsonld = metadata.to_json()
+    reloaded = mlc.Dataset(jsonld).metadata
+    assert reloaded.to_json() == jsonld
+    assert reloaded.coordinate_reference_system == "EPSG:4326"
+    assert isinstance(reloaded.spatial_resolution, mlc.geo.QuantitativeValue)
+    assert reloaded.spatial_resolution.value == 30
+    assert isinstance(reloaded.temporal_resolution, mlc.geo.QuantitativeValue)
+    assert reloaded.temporal_resolution.value == 0.5
+    assert reloaded.spatial_index == ["h3:a", "h3:b"]
+    assert isinstance(reloaded.band_configuration, mlc.geo.BandConfiguration)
+    assert reloaded.band_configuration.total_bands == 2
+    assert isinstance(reloaded.spectral_band_metadata[0], mlc.geo.SpectralBand)
+    assert isinstance(
+        reloaded.multi_wavelength_configuration,
+        mlc.geo.MultiWavelengthConfiguration,
+    )
+    assert isinstance(
+        reloaded.solar_instrument_characteristics,
+        mlc.geo.SolarInstrumentCharacteristics,
+    )
+    assert reloaded.spatial_coverage == {
+        "@type": "sc:Place",
+        "geo": {"@type": "sc:GeoShape", "box": "24.0 -125.0 49.0 -66.0"},
+    }

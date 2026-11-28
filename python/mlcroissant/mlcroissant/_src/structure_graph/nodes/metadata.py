@@ -23,6 +23,7 @@ from mlcroissant._src.core.rdf import Rdf
 from mlcroissant._src.core.types import Json
 from mlcroissant._src.core.url import is_url
 from mlcroissant._src.core.versions import cast_version
+from mlcroissant._src.structure_graph.base_node import _compact_jsonld_value
 from mlcroissant._src.structure_graph.base_node import Node
 from mlcroissant._src.structure_graph.graph import from_file_to_json
 from mlcroissant._src.structure_graph.graph import from_nodes_to_graph
@@ -30,6 +31,11 @@ from mlcroissant._src.structure_graph.nodes.creative_work import CreativeWork
 from mlcroissant._src.structure_graph.nodes.field import Field
 from mlcroissant._src.structure_graph.nodes.file_object import FileObject
 from mlcroissant._src.structure_graph.nodes.file_set import FileSet
+from mlcroissant._src.structure_graph.nodes.geo import BandConfiguration
+from mlcroissant._src.structure_graph.nodes.geo import MultiWavelengthConfiguration
+from mlcroissant._src.structure_graph.nodes.geo import QuantitativeValue
+from mlcroissant._src.structure_graph.nodes.geo import SolarInstrumentCharacteristics
+from mlcroissant._src.structure_graph.nodes.geo import SpectralBand
 from mlcroissant._src.structure_graph.nodes.organization import Organization
 from mlcroissant._src.structure_graph.nodes.person import Person
 from mlcroissant._src.structure_graph.nodes.record_set import RecordSet
@@ -53,6 +59,86 @@ class Metadata(Node):
 
     JSONLD_TYPE = constants.SCHEMA_ORG_DATASET
 
+    coordinate_reference_system: str | None = mlc_dataclasses.jsonld_field(
+        default=None,
+        description="A coordinate reference system.",
+        input_types=[SDO.Text],
+        url=constants.ML_COMMONS_GEO_COORDINATE_REFERENCE_SYSTEM,
+    )
+    spatial_resolution: QuantitativeValue | str | None = mlc_dataclasses.jsonld_field(
+        default=None,
+        description="Spatial resolution of the dataset.",
+        input_types=[QuantitativeValue, SDO.Text],
+        url=constants.ML_COMMONS_GEO_SPATIAL_RESOLUTION,
+    )
+    band_configuration: BandConfiguration | str | None = mlc_dataclasses.jsonld_field(
+        default=None,
+        description="Configuration describing raster band organization.",
+        input_types=[BandConfiguration, SDO.Text],
+        url=constants.ML_COMMONS_GEO_BAND_CONFIGURATION,
+    )
+    spectral_band_metadata: list[SpectralBand | str] | None = (
+        mlc_dataclasses.jsonld_field(
+            cardinality="MANY",
+            default=None,
+            description="Per-band spectral metadata.",
+            input_types=[SpectralBand, SDO.Text],
+            url=constants.ML_COMMONS_GEO_SPECTRAL_BAND_METADATA,
+        )
+    )
+    record_endpoint: str | None = mlc_dataclasses.jsonld_field(
+        default=None,
+        description="A service endpoint that provides programmatic access.",
+        input_types=[SDO.URL, SDO.Text],
+        url=constants.ML_COMMONS_GEO_RECORD_ENDPOINT,
+    )
+    spatial_index: list[str] | None = mlc_dataclasses.jsonld_field(
+        cardinality="MANY",
+        default=None,
+        description="Precomputed spatial index token(s).",
+        input_types=[SDO.Text],
+        url=constants.ML_COMMONS_GEO_SPATIAL_INDEX,
+    )
+    spatial_bias: str | None = mlc_dataclasses.jsonld_field(
+        default=None,
+        description="Description of spatial representativeness limitations.",
+        input_types=[SDO.Text],
+        url=constants.ML_COMMONS_GEO_SPATIAL_BIAS,
+    )
+    sampling_strategy: str | None = mlc_dataclasses.jsonld_field(
+        default=None,
+        description="Description of how samples were selected or constructed.",
+        input_types=[SDO.Text],
+        url=constants.ML_COMMONS_GEO_SAMPLING_STRATEGY,
+    )
+    temporal_resolution: QuantitativeValue | str | None = mlc_dataclasses.jsonld_field(
+        default=None,
+        description="Temporal cadence of the dataset.",
+        input_types=[QuantitativeValue, SDO.Text],
+        url=constants.ML_COMMONS_GEO_TEMPORAL_RESOLUTION,
+    )
+    multi_wavelength_configuration: MultiWavelengthConfiguration | str | None = (
+        mlc_dataclasses.jsonld_field(
+            default=None,
+            description="Composite property for multi-wavelength config.",
+            input_types=[MultiWavelengthConfiguration, SDO.Text],
+            url=constants.ML_COMMONS_GEO_MULTI_WAVELENGTH_CONFIGURATION,
+        )
+    )
+    solar_instrument_characteristics: SolarInstrumentCharacteristics | str | None = (
+        mlc_dataclasses.jsonld_field(
+            default=None,
+            description="Composite property for solar instrument characteristics.",
+            input_types=[SolarInstrumentCharacteristics, SDO.Text],
+            url=constants.ML_COMMONS_GEO_SOLAR_INSTRUMENT_CHARACTERISTICS,
+        )
+    )
+    spatial_coverage: dict[str, Any] | str | None = mlc_dataclasses.jsonld_field(
+        default=None,
+        description="The geographic location(s) covered by the dataset.",
+        from_jsonld=lambda ctx, v: _compact_jsonld_value(ctx, v),
+        url=constants.SCHEMA_ORG_SPATIAL_COVERAGE,
+    )
     cite_as: str | None = mlc_dataclasses.jsonld_field(
         default=None,
         description=(

@@ -17,6 +17,7 @@ from mlcroissant._src.core.uuid import uuid_from_jsonld
 from mlcroissant._src.structure_graph.base_node import Node
 from mlcroissant._src.structure_graph.base_node import node_by_uuid
 from mlcroissant._src.structure_graph.nodes.field import Field
+from mlcroissant._src.structure_graph.nodes.geo import QuantitativeValue
 
 
 def json_from_jsonld(ctx: Context, data) -> Json | None:
@@ -37,6 +38,32 @@ class RecordSet(Node):
 
     JSONLD_TYPE = constants.ML_COMMONS_RECORD_SET_TYPE
 
+    spatial_resolution: QuantitativeValue | str | None = mlc_dataclasses.jsonld_field(
+        default=None,
+        description="Nominal spatial resolution for the record/collection.",
+        input_types=[QuantitativeValue, SDO.Text],
+        url=constants.ML_COMMONS_GEO_SPATIAL_RESOLUTION,
+    )
+    spatial_index: list[str] | None = mlc_dataclasses.jsonld_field(
+        cardinality="MANY",
+        default=None,
+        description="Precomputed spatial index token(s).",
+        input_types=[SDO.Text],
+        url=constants.ML_COMMONS_GEO_SPATIAL_INDEX,
+    )
+    temporal_resolution: QuantitativeValue | str | None = mlc_dataclasses.jsonld_field(
+        default=None,
+        description="Temporal cadence of the collection.",
+        input_types=[QuantitativeValue, SDO.Text],
+        url=constants.ML_COMMONS_GEO_TEMPORAL_RESOLUTION,
+    )
+    time_series_index: str | None = mlc_dataclasses.jsonld_field(
+        default=None,
+        description="Field used to order/index observations in a time series.",
+        from_jsonld=lambda ctx, jsonld: uuid_from_jsonld(jsonld),
+        to_jsonld=formatted_uuid_to_json,
+        url=constants.ML_COMMONS_GEO_TIME_SERIES_INDEX,
+    )
     annotations: list[Field] = mlc_dataclasses.jsonld_field(
         cardinality="MANY",
         default_factory=list,
@@ -117,6 +144,20 @@ class RecordSet(Node):
         uuid_field = "name" if self.ctx.is_v0() else "id"
         self.validate_name()
         self.assert_has_mandatory_properties(uuid_field)
+
+        if self.time_series_index is not None and self.fields:
+            field_ids = {field.uuid for field in self.fields}
+            field_names = {
+                field.name for field in self.fields if isinstance(field.name, str)
+            }
+            if (
+                self.time_series_index not in field_ids
+                and self.time_series_index not in field_names
+            ):
+                self.add_error(
+                    f'time_series_index "{self.time_series_index}" does not match any'
+                    f" field in RecordSet {self.uuid}."
+                )
 
         if self.data is not None:
             data = self.data
